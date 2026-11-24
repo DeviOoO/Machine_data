@@ -223,6 +223,7 @@ __marimo__/
 .streamlit/secrets.toml
 
 dados.csv
+dados_antigo.csv
 erros.log
 __pycache__/
 *.pyc
