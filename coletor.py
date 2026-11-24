@@ -26,19 +26,13 @@ try:
     cpu, memoria, disco = info()
     hostname = socket.gethostname()
     momento = datetime.now().strftime(r"%Y-%m-%d %H:%M:%S")
+    arquivo_existe = caminho_saida.exists()
 
-    if caminho_saida.exists():
-        with open(caminho_saida,'a', newline='', encoding='utf-8') as csvfile:
-            writer = csv.writer(csvfile, delimiter=',',
-                                quoting=csv.QUOTE_MINIMAL)
-            writer.writerow([f"{hostname}"] + [f"{cpu}"] + [f"{memoria}"] + [f"{disco}"] + [f"{momento}"])
-
-    else:
-        with open(caminho_saida,'w', newline='', encoding='utf-8') as csvfile:
-            campos = ['maquina', 'cpu_pct', 'memoria_pct', 'disco_pct', 'data']
-            writer = csv.DictWriter(csvfile, fieldnames=campos)
-
+    with open(caminho_saida,'a', newline='', encoding='utf-8') as csvfile:
+        campos = ['maquina', 'cpu_pct', 'memoria_pct', 'disco_pct', 'data']
+        writer = csv.DictWriter(csvfile, fieldnames=campos)
+        if not arquivo_existe:
             writer.writeheader()
-            writer.writerow({'maquina':f"{hostname}",  'cpu_pct':f"{cpu}",  'memoria_pct':f"{memoria}",  'disco_pct':f"{disco}",  'data':f"{momento}"})
+        writer.writerow({'maquina':hostname,  'cpu_pct':cpu,  'memoria_pct':memoria,  'disco_pct':disco,  'data':momento})
 except Exception:
-    logging.exception("Falha ao catálogar o estado da máquina")
+    logging.exception("Falha ao catalogar o estado da máquina")
