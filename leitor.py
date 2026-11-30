@@ -13,6 +13,8 @@ df = df.set_index("data")
 intervalos = df.index.to_series().diff()
 print(intervalos[intervalos > pd.Timedelta("15min")])
 
+print(df.resample("D").size())
+
 fig, axes = plt.subplots(3,1, figsize=(12,8), sharex=True)
 porcentagens = ['cpu_pct', 'memoria_pct', 'disco_pct']
 titulos = ['Uso da CPU', 'Uso da memoria', 'Uso do disco']

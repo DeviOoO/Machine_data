@@ -10,7 +10,8 @@ def info():
     cpu = ps.cpu_percent(interval=1)
     mem = ps.virtual_memory()
     disk = ps.disk_usage("C:\\")
-    return cpu, mem.percent, disk.percent
+    boot_time = datetime.fromtimestamp(ps.boot_time()).strftime(r"%Y-%m-%d %H:%M:%S")
+    return cpu, mem.percent, disk.percent, boot_time
 
 caminho_base = Path(__file__).parent
 caminho_saida = caminho_base / "dados.csv"
@@ -23,16 +24,16 @@ logging.basicConfig(filename=caminho_log,
 
 
 try: 
-    cpu, memoria, disco = info()
+    cpu, memoria, disco, boot_time = info()
     hostname = socket.gethostname()
     momento = datetime.now().strftime(r"%Y-%m-%d %H:%M:%S")
     arquivo_existe = caminho_saida.exists()
 
     with open(caminho_saida,'a', newline='', encoding='utf-8') as csvfile:
-        campos = ['maquina', 'cpu_pct', 'memoria_pct', 'disco_pct', 'data']
+        campos = ['maquina', 'cpu_pct', 'memoria_pct', 'disco_pct', 'boot_time', 'data']
         writer = csv.DictWriter(csvfile, fieldnames=campos)
         if not arquivo_existe:
             writer.writeheader()
-        writer.writerow({'maquina':hostname,  'cpu_pct':cpu,  'memoria_pct':memoria,  'disco_pct':disco,  'data':momento})
+        writer.writerow({'maquina':hostname,  'cpu_pct':cpu,  'memoria_pct':memoria,  'disco_pct':disco,'boot_time':boot_time,  'data':momento})
 except Exception:
     logging.exception("Falha ao catalogar o estado da máquina")
