@@ -3,7 +3,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 
 caminho_base = Path(__file__).parent
-caminho_saida = caminho_base / "dados.csv"
+caminho_saida = caminho_base / "dados_antigo.csv"
 
 df = pd.read_csv(caminho_saida)
 
@@ -11,9 +11,21 @@ df["data"] = pd.to_datetime(df["data"])
 df = df.set_index("data")
 
 intervalos = df.index.to_series().diff()
-print(intervalos[intervalos > pd.Timedelta("15min")])
+buraco = intervalos > pd.Timedelta("3h")
+sessao = buraco.cumsum()
+df["sessao"] = sessao
 
-print(df.resample("D").size())
+intervalos_internos = intervalos.mask(buraco)
+tipico = intervalos_internos.groupby(sessao).median()
+
+tabela = df.reset_index().groupby("sessao")["data"].agg(inicio="min",fim="max",leituras="count")
+tabela["duracao"] = tabela["fim"] - tabela["inicio"]
+tabela["tipico"] = tipico
+tabela["esperado"] = (tabela["duracao"] / tabela["tipico"]) + 1
+tabela["cobertura_pct"] = ((tabela["leituras"] / tabela["esperado"]) * 100).round(2)
+print(tabela)
+
+print(intervalos[sessao == 7].dt.round("1min").value_counts().head(10))
 
 fig, axes = plt.subplots(3,1, figsize=(12,8), sharex=True)
 porcentagens = ['cpu_pct', 'memoria_pct', 'disco_pct']
