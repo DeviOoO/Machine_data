@@ -3,12 +3,16 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 
 caminho_base = Path(__file__).parent
-caminho_saida = caminho_base / "dados_antigo.csv"
+caminho_saida = caminho_base / "dados.csv"
 
-df = pd.read_csv(caminho_saida)
+antigo = pd.read_csv(caminho_base / "dados_antigo.csv")
+novo = pd.read_csv(caminho_saida)
 
+df = pd.concat([antigo, novo], ignore_index=True)
 df["data"] = pd.to_datetime(df["data"])
+df["boot_time"] = pd.to_datetime(df["boot_time"])
 df = df.set_index("data")
+df = df.sort_index()
 
 intervalos = df.index.to_series().diff()
 buraco = intervalos > pd.Timedelta("3h")
@@ -30,6 +34,7 @@ print(intervalos[sessao == 7].dt.round("1min").value_counts().head(10))
 fig, axes = plt.subplots(3,1, figsize=(12,8), sharex=True)
 porcentagens = ['cpu_pct', 'memoria_pct', 'disco_pct']
 titulos = ['Uso da CPU', 'Uso da memoria', 'Uso do disco']
+
 for i, (porcentagem, titulo) in enumerate(zip(porcentagens, titulos), start=0):
     df.plot(y=porcentagem, kind='line', ax=axes[i], marker='.', linestyle='none', legend=False)
     axes[i].set_title(titulo)
