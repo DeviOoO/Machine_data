@@ -2,7 +2,7 @@ import pandas as pd
 from pathlib import Path
 import matplotlib.pyplot as plt
 
-def coletor_dados(nome_arquivo):
+def carregar_dados(nome_arquivo):
     caminho_base = Path(__file__).parent
     caminho_saida = caminho_base / nome_arquivo
 
@@ -40,8 +40,8 @@ def plotar(df):
     plt.tight_layout()
     plt.show()
 
-antigo = coletor_dados("dados_antigo.csv")
-novo = coletor_dados("dados.csv")
+antigo = carregar_dados("dados_antigo.csv")
+novo = carregar_dados("dados.csv")
 
 df = pd.concat([antigo, novo], ignore_index=True)
 df["data"] = pd.to_datetime(df["data"])
