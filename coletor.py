@@ -5,17 +5,20 @@ import csv
 from pathlib import Path
 import logging
 
+caminho_base = Path(__file__).parent
+caminho_saida = caminho_base / "dados.csv"
+caminho_log = caminho_base / "erros.log"
+
 
 def info():
+    """Coleta as informações de % de uso de CPU, %de uso de RAM, % De ocupação do disco
+       e ultimo boot da máquina."""
     cpu = ps.cpu_percent(interval=1)
     mem = ps.virtual_memory()
     disk = ps.disk_usage("C:\\")
     boot_time = datetime.fromtimestamp(ps.boot_time()).strftime(r"%Y-%m-%d %H:%M:%S")
     return cpu, mem.percent, disk.percent, boot_time
 
-caminho_base = Path(__file__).parent
-caminho_saida = caminho_base / "dados.csv"
-caminho_log = caminho_base / "erros.log"
 
 logging.basicConfig(filename=caminho_log,
                     level=logging.ERROR,

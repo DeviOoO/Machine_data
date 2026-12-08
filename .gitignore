@@ -222,8 +222,8 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-dados.csv
-dados_antigo.csv
+*.csv
+!dados_exemplo.csv
 erros.log
 __pycache__/
 *.pyc
