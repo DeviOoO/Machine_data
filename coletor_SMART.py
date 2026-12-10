@@ -3,6 +3,7 @@ import json
 import shutil
 import logging
 from pathlib import Path
+from pySMART import Device
 
 caminho_base = Path(__file__).parent
 caminho_log = caminho_base / "erros.log"
